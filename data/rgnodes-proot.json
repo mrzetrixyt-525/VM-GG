@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "autoBoot": true,
+  "pid": null,
+  "startedAt": null,
+  "bootState": "installing",
+  "installProgress": "I: Configuring ca-certificates..."
+}

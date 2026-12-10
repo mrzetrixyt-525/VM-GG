@@ -1,0 +1,5 @@
+{
+  "mode": "quick",
+  "targetPort": 3000,
+  "autoStart": false
+}

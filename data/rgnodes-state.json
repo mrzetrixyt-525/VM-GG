@@ -1,0 +1,11 @@
+{
+  "nodeId": "rg-debian12-node-01",
+  "hostname": "localhost",
+  "osName": "Debian GNU/Linux 12 (bookworm)",
+  "alwaysOnline": true,
+  "status": "online",
+  "createdAt": "2026-12-09T05:39:25.412Z",
+  "lastBootAt": "2026-12-09T05:39:53.722Z",
+  "bootCount": 2,
+  "lastBootDurationMs": 83
+}

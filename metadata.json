@@ -1,0 +1,8 @@
+{
+  "name": "RGNODES™",
+  "description": "Real Debian 12 VPS and KVM virtual machine management dashboard with root terminal, SSHX, file manager, systemd, apt, and Docker support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

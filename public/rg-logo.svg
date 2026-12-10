@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="rgBgGlow" cx="50%" cy="88%" r="48%">
+      <stop offset="0%" stop-color="#FF3B00" stop-opacity="0.45" />
+      <stop offset="55%" stop-color="#7C1D00" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#050507" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rgFlameMain" x1="28" y1="22" x2="96" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE24D" />
+      <stop offset="35%" stop-color="#FFB300" />
+      <stop offset="72%" stop-color="#FF5900" />
+      <stop offset="100%" stop-color="#E61E00" />
+    </linearGradient>
+    <linearGradient id="rgFlameTopWing" x1="58" y1="10" x2="98" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7A00" />
+      <stop offset="45%" stop-color="#FF4500" />
+      <stop offset="100%" stop-color="#D91600" />
+    </linearGradient>
+    <linearGradient id="rgFlameBase" x1="34" y1="62" x2="74" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD426" />
+      <stop offset="55%" stop-color="#FF6200" />
+      <stop offset="100%" stop-color="#D81B00" />
+    </linearGradient>
+    <linearGradient id="rgEmberLine" x1="18" y1="115" x2="110" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF3B00" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FF5500" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#FF3B00" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="128" height="128" rx="24" fill="#050507" />
+  <rect width="128" height="128" rx="24" fill="url(#rgBgGlow)" />
+
+  <!-- Top-right sweeping flame wing -->
+  <path
+    d="M64 11C69 27 89 35 96 54C101 66 98 76 92 83C93 74 91 66 83 57C73 46 61 36 64 11Z"
+    fill="url(#rgFlameTopWing)"
+  />
+
+  <!-- Main sweeping R arch + S-curve leg -->
+  <path
+    d="M54 19C41 33 32 51 35 72C36 58 40 47 46 40C53 51 67 57 73 66C77 72 74 79 63 80C68 89 80 99 95 107C84 97 77 88 73 80C84 77 89 67 84 56C78 44 59 36 54 19Z"
+    fill="url(#rgFlameMain)"
+  />
+
+  <!-- Lower-left inner crescent blade -->
+  <path
+    d="M66 64C51 73 41 85 45 97C49 107 60 112 73 114C59 107 54 98 56 89C58 80 62 72 66 64Z"
+    fill="url(#rgFlameBase)"
+  />
+
+  <!-- Spark particle & bottom ember horizon -->
+  <circle cx="91" cy="30" r="1.8" fill="#FFC800" />
+  <ellipse cx="64" cy="116" rx="34" ry="2.2" fill="url(#rgEmberLine)" />
+</svg>

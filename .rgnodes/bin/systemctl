@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+import json, os, signal, subprocess, sys
+
+if os.path.exists('/run/systemd/system') and os.path.exists('/bin/systemctl'):
+    os.execv('/bin/systemctl', ['/bin/systemctl'] + sys.argv[1:])
+
+SERVICES_FILE = "/app/applet/data/rgnodes-services.json"
+LOGS_DIR = "/app/applet/data/logs"
+
+def load():
+    if not os.path.exists(SERVICES_FILE):
+        return []
+    with open(SERVICES_FILE, 'r') as f:
+        return json.load(f)
+
+def save(units):
+    with open(SERVICES_FILE, 'w') as f:
+        json.dump(units, f, indent=2)
+
+def pid_alive(pid):
+    if not pid:
+        return False
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except OSError:
+        return False
+
+args = sys.argv[1:]
+if not args or args[0] in ('list-units', '--type=service'):
+    units = load()
+    print(f"{'UNIT':<32} {'LOAD':<8} {'ACTIVE':<10} {'SUB':<10} {'DESCRIPTION'}")
+    for u in units:
+        alive = pid_alive(u.get('pid'))
+        act = 'active' if alive else u.get('activeState', 'inactive')
+        sub = 'running' if alive else u.get('subState', 'dead')
+        print(f"{u['name']:<32} {'loaded':<8} {act:<10} {sub:<10} {u.get('description', '')}")
+    sys.exit(0)
+
+cmd = args[0]
+target = args[1] if len(args) > 1 else ''
+if target and not target.endswith('.service'):
+    target = target + '.service'
+
+units = load()
+unit = next((u for u in units if u['name'] == target), None)
+
+if cmd == 'status':
+    if not target:
+        for u in units:
+            print(f"* {u['name']} - {u.get('description','')} [{u.get('activeState')}]")
+        sys.exit(0)
+    if not unit:
+        print(f"Unit {target} could not be found.", file=sys.stderr)
+        sys.exit(4)
+    alive = pid_alive(unit.get('pid'))
+    print(f"● {unit['name']} - {unit.get('description','')}")
+    print(f"   Loaded: loaded ({unit.get('workingDirectory')}; {'enabled' if unit.get('enabled') else 'disabled'})")
+    print(f"   Active: {'active (running)' if alive else 'inactive (dead)'} Main PID: {unit.get('pid') or '-'}")
+    sys.exit(0)
+
+if not unit:
+    print(f"Failed to {cmd} {target}: Unit {target} not found.", file=sys.stderr)
+    sys.exit(5)
+
+if cmd in ('start', 'restart'):
+    if cmd == 'restart' and unit.get('pid') and pid_alive(unit['pid']) and unit['name'] != 'rgnodes-panel.service':
+        try: os.kill(unit['pid'], signal.SIGTERM)
+        except OSError: pass
+    if not pid_alive(unit.get('pid')):
+        os.makedirs(LOGS_DIR, exist_ok=True)
+        log_path = os.path.join(LOGS_DIR, unit['name'] + '.log')
+        with open(log_path, 'a') as lf:
+            p = subprocess.Popen(['/bin/sh', '-c', unit['execStart']], cwd=unit.get('workingDirectory') or '/', stdout=lf, stderr=lf, start_new_session=True)
+            unit['pid'] = p.pid
+    unit['activeState'] = 'active'
+    unit['subState'] = 'running'
+    save(units)
+    print(f"Started {unit['name']} (PID {unit['pid']})")
+elif cmd == 'stop':
+    if unit['name'] == 'rgnodes-panel.service':
+        print("Cannot stop active panel daemon.", file=sys.stderr)
+        sys.exit(1)
+    if unit.get('pid') and pid_alive(unit['pid']):
+        try: os.kill(unit['pid'], signal.SIGTERM)
+        except OSError: pass
+    unit['pid'] = None
+    unit['activeState'] = 'inactive'
+    unit['subState'] = 'dead'
+    save(units)
+    print(f"Stopped {unit['name']}")
+elif cmd == 'enable':
+    unit['enabled'] = True
+    save(units)
+    print(f"Enabled {unit['name']}")
+elif cmd == 'disable':
+    unit['enabled'] = False
+    save(units)
+    print(f"Disabled {unit['name']}")
+else:
+    print(f"Unknown systemctl command: {cmd}", file=sys.stderr)
+    sys.exit(1)
